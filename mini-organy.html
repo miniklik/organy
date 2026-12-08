@@ -16,7 +16,7 @@
   html, body { margin: 0; overflow: hidden; }
   html { background: #0d0b14 radial-gradient(ellipse at 50% 0%, #2a2238, #0d0b14 70%) no-repeat fixed; }   /* tło jak w Organach Alicji (tylko gdy organy są osobną stroną) */
   /* .cialo: „pokój” organów — wszystko, co organy mają, jest w nim (tak samo na osobnej stronie i wklejone w cudzą) */
-  /* opis nad organami — tylko gdy organy są osobną stroną (w ramce i wklejone na cudzej stronie go nie ma) */
+  /* napis „Organy Alicji” nad organami — tylko gdy organy są osobną stroną (w ramce i wklejone na cudzej stronie go nie ma) */
   .opis { display: none; margin: 0; text-align: left; color: #e9dcc0; }
   .cialo.osobna .opis { display: block; }
   /* dwie karty pod organami (też tylko na osobnej stronie) */
@@ -32,28 +32,17 @@
   .przycisk:hover { filter: brightness(1.05); }
   @media (max-width: 760px) { .cialo.osobna .pobierz { grid-template-columns: 1fr; } }
   .opis h2 { margin: 0 0 8px; font: 700 26px 'Cinzel', serif; letter-spacing: .1em; color: var(--zloto); }
-  .opis p { margin: 0; font: 400 16px/1.55 'Outfit', sans-serif; }
-  .opis b { color: #fff6e2; font-weight: 700; }
   .cialo { position: relative; overflow: hidden; font-family: 'Outfit', system-ui, sans-serif; color: var(--kosc); padding: 0; user-select: none; text-align: left; line-height: normal; }   /* margines 6 px robi „dopasuj” */
   /* sztywny stół 1028 px (+ 2 × 6 px marginesu = 1040): nigdy się nie ściska — skrypt „dopasuj” najwyżej zmniejsza go w całości */
   .mini { width: 1028px; margin: 0; transform-origin: 0 0; border-radius: 14px; padding: 10px 12px 12px; background: linear-gradient(180deg, #4a2a17, #2e190d);
           box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.08); }
   /* górny pasek ułożony w te same 22 kolumny co rejestry i panel: prawa część zaczyna się równo z panelem */
-  /* górny pasek: tytuł po lewej; po prawej pogłos, „Wstaw na swoją stronę”, zwiń, USB i Dom */
+  /* górny pasek: tytuł po lewej; po prawej nagrywanie, zwiń, USB i Dom */
   .gora { display: flex; align-items: center; gap: 10px; }
   .gora .tyt { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
   .gora .prawa { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 30px; }
   .wiersz-poglos { display: flex; }
   .gora button.polaczone { border-color: #7dff9a; color: #c9ffd0; }
-  #wstaw em { font-style: normal; }
-  .gora .wstaw { position: relative; flex: 0 0 auto; font-size: inherit; color: inherit; }
-  .okno { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; width: min(460px, 90vw); padding: 14px 16px; border-radius: 12px; text-align: left;
-          background: linear-gradient(180deg, #3a2414, #1c120b); border: 1px solid rgba(216,180,106,.5); box-shadow: 0 18px 40px rgba(0,0,0,.6); font-size: 13px; line-height: 1.5; color: #e9dcc0; }
-  .okno[hidden] { display: none; }
-  .okno b { color: var(--zloto); }
-  .okno textarea { width: 100%; height: 92px; margin: 8px 0; resize: none; border-radius: 8px; border: 1px solid rgba(216,180,106,.4); background: #120b06; color: #f3ead6;
-                   font: 12px/1.4 Consolas, monospace; padding: 8px; user-select: text; }
-  .okno ul { margin: 6px 0 0; padding-left: 18px; color: #c9b48c; }
   .mini.zwiniete .klaw { display: none; }   /* zwijanie chowa tylko klawiaturę — rejestry i panel zostają */
   /* nagrywanie w panelu */
   .gora button.rec { background: linear-gradient(180deg, #c0443b, #842720); border-color: transparent; color: #fff; }
@@ -62,8 +51,6 @@
   .nagr button:disabled { opacity: .35; cursor: default; }
   .gora .nagr { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
   .gora .nagr .czas { font: 700 14px 'Outfit', sans-serif; color: #ffd98a; font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }
-  .gora .tyt .wstaw { flex: 0 0 auto; overflow: visible; white-space: normal; }   /* nie ucinaj okienka z kodem */
-  .gora .tyt .wstaw button { white-space: nowrap; }
   .poglos { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; font-size: clamp(10px, calc(1.1 * var(--vw)), 13px); color: #c9b48c;
             background: linear-gradient(180deg, #1c120b, #2b1a0e); box-shadow: inset 0 2px 6px rgba(0,0,0,.7); }
   .poglos label { display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; color: var(--kosc); font-weight: 600; }
@@ -160,17 +147,10 @@
 </head>
 <body>
 <div class="cialo" id="cialo">
-<div class="opis" id="opis"><h2>Organy Alicji</h2>
-  <p>Mniejsza wersja Organów Alicji z <b>pełnymi dźwiękami</b>: 16 głosów, trzy oktawy, klawiatura USB i Twoje pieśni z plików MIDI.
-     Możesz <b>nagrać</b> swoje granie i zapisać je jako WAV, a <b>pogłos</b> wybrać: kościół Alicji albo <b>Twój własny kościół</b> — nagranie pogłosu wczytane z pliku.
-     Organy wstawisz też na swoją stronę.</p></div>
+<div class="opis" id="opis"><h2>Organy Alicji</h2></div>
 <div class="za-waskie" id="zaWaskie"><b>Organy Alicji</b><a id="otworzPelne" href="https://miniklik.github.io/organy/mini-organy.html" target="_blank" rel="noopener">🎹 Otwórz Organy Alicji</a><small id="zaWaskieNap">tu jest za mało miejsca do grania</small></div>
 <div class="mini" id="mini">
-  <div class="gora"><div class="tyt"><h1>Organy Alicji</h1><span class="wstaw"><button id="wstaw" title="Skopiuj kod i wklej organy na swoją stronę">📋 <em>Wstaw na swoją stronę</em></button>
-    <div class="okno" id="okno" hidden><b id="oknoTyt">✔ Kod skopiowany</b> — wklej go na swojej stronie tam, gdzie mają stać organy:
-      <textarea id="kod" readonly></textarea>
-      <ul><li><b>WordPress:</b> blok „Własny HTML”</li><li><b>Wix:</b> „Osadź HTML”</li><li>inne strony: tryb HTML / „kod źródłowy”</li></ul>
-      <div style="margin-top:6px;color:#b59f78">Kopiuj całą linijkę — <i>allow="midi"</i> pozwala grać na klawiaturze USB.</div></div></span></div>
+  <div class="gora"><div class="tyt"><h1>Organy Alicji</h1></div>
     <div class="prawa"><div class="nagr"><button class="rec" id="rec">🔴 Nagraj</button><span class="czas" id="czas">0:00</span><button id="sluchaj" disabled>▶ Odsłuchaj</button><button id="wav" disabled>💾 WAV</button></div>
     <button id="zwin">▾ zwiń</button>
     <button id="midi" title="Podłącz klawiaturę sterującą przez USB (Chrome, Edge)">🔌 USB</button>
@@ -753,19 +733,6 @@ $('kosInfo').onclick = () => $('info').classList.add('widac');
 $('infoZamknij').onclick = () => $('info').classList.remove('widac');
 przypomnijKosciol();
 
-/* ===== wstaw na swoją stronę: gotowa linijka z okienkiem (iframe) ===== */
-const KOD = '<iframe src="https://miniklik.github.io/organy/mini-organy.html" title="Organy Alicji" style="display:block;width:100%;max-width:1040px;aspect-ratio:1040/446;margin:0 auto;border:0;contain:inline-size" allow="midi; autoplay"></iframe>';
-$('kod').value = KOD;
-$('wstaw').onclick = async e => {
-  e.stopPropagation(); const o = $('okno');
-  if (!o.hidden) { o.hidden = true; return; }
-  let ok = false; try { await navigator.clipboard.writeText(KOD); ok = true; } catch (er) {}
-  if (!ok) { $('kod').select(); try { ok = document.execCommand('copy'); } catch (er) {} }
-  $('oknoTyt').textContent = ok ? '✔ Kod skopiowany' : '📋 Skopiuj ten kod (Ctrl+C)';
-  o.hidden = false; if (!ok) { $('kod').focus(); $('kod').select(); }
-};
-KORZEN.addEventListener('click', e => { if (!e.target.closest('.wstaw')) $('okno').hidden = true; });
-
 /* ===== zwijanie: chowa tylko klawiaturę (strona, która ma organy w ramce, dostaje nową wysokość) ===== */
 $('zwin').onclick = () => { const z = $('mini').classList.toggle('zwiniete'); $('zwin').textContent = z ? '▴ rozwiń' : '▾ zwiń'; dopasuj(); wyslijWysokosc(); };
 
@@ -823,7 +790,7 @@ function dopasuj() {
   const H = m.offsetHeight + 12;
   let k = Math.min(1, szer / 1040), gora = 6 * k, lewo = 6 * k;
   if (OSOBNA) {
-    // osobna strona: opis na górze, pod nim organy w naturalnym rozmiarze; całość na środku okna
+    // osobna strona: napis na górze, pod nim organy w naturalnym rozmiarze; całość na środku okna
     const wys = document.documentElement.clientHeight, o = $('opis'); c.classList.add('osobna');
     document.documentElement.style.overflow = document.body.style.overflow = 'auto';   // pod organami są karty — strona się przewija
     o.style.width = Math.min(1028, szer - 32) + 'px';
