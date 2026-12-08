@@ -194,6 +194,8 @@
   .przelacznik { position: absolute; bottom: 12px; right: 18px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;   /* prawy dolny róg panelu */
                  font-size: 17px; line-height: 1; color: #f3ead6; background: rgba(255,255,255,.07); border: 1px solid rgba(216,180,106,.45); }
   .przelacznik:hover { background: rgba(255,255,255,.16); }
+  .przelacznik[hidden] { display: none; }
+  #prospektBtn { display: grid; place-items: center; padding: 0; }   /* ikonka piszczałek: pokazuje i chowa prospekt */
   .domOrg { position: absolute; bottom: 12px; left: 18px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;   /* lewy dolny róg panelu — para do 🎼 */
             font-size: 17px; line-height: 1; color: #f3ead6; background: rgba(255,255,255,.07); border: 1px solid rgba(216,180,106,.45); }
   .domOrg:hover { background: rgba(255,255,255,.16); }
@@ -488,7 +490,8 @@
 
       <div class="konsola">
         <button class="domOrg" id="domOrg" title="Dom — wróć do ekranu powitania">🏠</button>
-        <button class="przelacznik" id="przelacznik" title="Pulpit z tekstami">🎼</button>
+        <button class="przelacznik" id="przelacznik" title="Pulpit z tekstami" hidden>🎼</button>   <!-- śpiewnik zamrożony: przycisk ukryty, kod śpiewnika został -->
+        <button class="przelacznik" id="prospektBtn" title="Pokaż prospekt organów"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9h3v8l-1.5 4l-1.5-4z M6.5 6h3v11l-1.5 4l-1.5-4z M10.5 3h3v14l-1.5 4l-1.5-4z M14.5 6h3v11l-1.5 4l-1.5-4z M18.5 9h3v8l-1.5 4l-1.5-4z"/><path d="M3.1 15.5h1.8 M7.1 15.5h1.8 M11.1 15.5h1.8 M15.1 15.5h1.8 M19.1 15.5h1.8"/></svg></button>
         <div class="warstwaPulpitu" id="pulpitTekst">
           <div class="czytStrona" id="czytStrona">
             <div class="czytPusto" id="czytPusto">Wybierz pieśń ze spisu treści →</div>
@@ -662,10 +665,8 @@
     <div class="powKliknij">kliknij, aby wejść</div>
   </div>
   <div class="powPrawa">
-    <button class="powBtn glowny" data-link="demo"><i>▶</i><span>Zobacz demo<small>organy zagrają i pokażą, co potrafią</small></span></button>
-    <button class="powBtn" data-link="edytor"><i>🎵</i><span>Śpiewnik Alicji - Edytor<small>Utwórz śpiewnik z nutami i midi</small></span></button>
-    <button class="powBtn" data-link="sample"><i>⬇</i><span>Pobierz sample Alicji<small>gotowy zestaw .organy do banku „Moje sample”</small></span></button>
     <button class="powBtn" data-link="piszczalka"><i>🎺</i><span>Jak gra piszczałka<small>zobacz i posłuchaj, jak powstaje dźwięk</small></span></button>
+    <button class="powBtn" data-link="sample"><i>⬇</i><span>Pobierz sample Alicji<small>gotowy zestaw .organy do banku „Moje sample”</small></span></button>
     <button class="powBtn" data-link="mini"><i>🎹</i><span>Mini organy Alicji<small>zmniejszona wersja organów, gotowa do gry</small></span></button>
     <button class="powBtn" data-link="vst3"><i>🎛</i><span>Organy VST3<small>wtyczka do FL Studio — wypróbuj i pobierz</small></span></button>
     <button class="powBtn" data-link="alicja"><i>🏠</i><span>Alicja<small>moja główna strona</small></span></button>
@@ -2378,7 +2379,6 @@ function grajUtwor() {
   document.getElementById('utGraj').textContent = '⏸';
   clearInterval(petla); petla = setInterval(krokUtworu, 10);
   if (typeof odswiezOdtwCzyt === 'function') odswiezOdtwCzyt();
-  if (!prospektOdlozony && (UTWOR.dl - pozycja) / tempoUtworu() > 8) pokazProspekt(true, 4);   // start: konsola przenika w prospekt (4 s)
 }
 function krokUtworu() {
   const t = teraz();
@@ -2392,11 +2392,10 @@ function krokUtworu() {
     }
   }
   pozycja = t; pokazPostep();
-  if (prospektWidac && (UTWOR.dl - t) / tempoUtworu() <= 4) pokazProspekt(false, Math.max(0.5, (UTWOR.dl - t) / tempoUtworu()));   // koniec: prospekt gaśnie tak, żeby zniknąć z ostatnią nutą
   if (indeks >= UTWOR.ev.length) { stopUtwor(); pozycja = UTWOR.dl; pokazPostep(); }
 }
 function pauzaUtwor() { if (!gra) return; pozycja = teraz(); gra = false; clearInterval(petla); puscOdtwarzane(); document.getElementById('utGraj').textContent = '▶'; if (typeof odswiezOdtwCzyt === 'function') odswiezOdtwCzyt(); }
-function stopUtwor() { pokazProspekt(false, 1.5); prospektOdlozony = false; pauzaUtwor(); gra = false; clearInterval(petla); puscOdtwarzane(); pozycja = 0; indeks = 0; tekstLinia = ''; document.getElementById('utSlowa').textContent = ''; document.getElementById('utGraj').textContent = '▶'; pokazPostep(); if (typeof odswiezOdtwCzyt === 'function') odswiezOdtwCzyt(); }
+function stopUtwor() { pauzaUtwor(); gra = false; clearInterval(petla); puscOdtwarzane(); pozycja = 0; indeks = 0; tekstLinia = ''; document.getElementById('utSlowa').textContent = ''; document.getElementById('utGraj').textContent = '▶'; pokazPostep(); if (typeof odswiezOdtwCzyt === 'function') odswiezOdtwCzyt(); }
 function puscOdtwarzane() { for (const n in zrodla) if (zrodla[n].has('odtw')) pusc(+n, 'odtw'); }
 function przewin(s) {
   if (!UTWOR) return; const gralo = gra; pauzaUtwor();
@@ -2501,17 +2500,18 @@ document.getElementById('nagrWav').onclick = async () => {
 };
 
 
-// ===== PROSPEKT: obrazek organów zamiast konsoli, gdy gra utwór =====
-// Start utworu — konsola przenika w prospekt przez 4 s. Pod koniec — prospekt gaśnie i wraca konsola.
-// Klik w prospekt — płynny powrót do konsoli i prospekt nie wraca już do końca tego utworu (pauza i wznowienie też go nie przywołają).
+// ===== PROSPEKT: obrazek organów zamiast konsoli — pokazuje go i chowa przycisk z piszczałkami =====
+// Sam się nie włącza i sam nie gaśnie (dawniej wchodził przy graniu utworu). Klik w obrazek też wraca do konsoli.
 var prospektWidac = false, prospektOdlozony = false;   // var: stopUtwor może ruszyć wcześniej
 function pokazProspekt(wl, sek) {
   const el = document.getElementById('prospekt'); if (!el || wl === prospektWidac) return;
   prospektWidac = wl;
   el.style.transition = wl ? `opacity ${sek}s ease, visibility 0s` : `opacity ${sek}s ease, visibility 0s ${sek}s`;
   el.classList.toggle('widac', wl);
+  const b = document.getElementById('prospektBtn'); if (b) b.title = wl ? 'Wróć do konsoli' : 'Pokaż prospekt organów';
 }
-document.getElementById('prospekt').onclick = () => { prospektOdlozony = true; pokazProspekt(false, 1.5); };
+document.getElementById('prospekt').onclick = () => pokazProspekt(false, 1.5);
+document.getElementById('prospektBtn').onclick = () => pokazProspekt(!prospektWidac, 1.5);
 // rysunek: pięć pól piszczałek, drewniana szafa, złote ornamenty, w płycinach płaskorzeźby aniołów (wszystko w kodzie, bez plików)
 (function rysujProspekt() {
   let o = `<defs>
