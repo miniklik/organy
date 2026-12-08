@@ -428,6 +428,7 @@
               background: linear-gradient(180deg, #1c120b, #2b1a0e); box-shadow: inset 0 2px 10px rgba(0,0,0,.7); opacity: 0; visibility: hidden; }
   .prospekt.widac { opacity: 1; visibility: visible; }
   .prospekt svg { display: block; width: 100%; height: 100%; }
+  .prospekt canvas { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); pointer-events: none; }   /* dym nad piszczałkami */
   /* POWITANIE: po otwarciu strony prospekt z napisem przenika z ciemności (4 s); klik — pełny ekran i organy */
   .powitanie { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7vw;
                background: radial-gradient(ellipse at 50% 0%, #2a2238, #0d0b14 70%); cursor: pointer; transition: opacity 1.5s ease; }
@@ -502,7 +503,7 @@
             <div class="wpisStrzalki" id="czytStrzalki" hidden><button id="czytLewo" title="Poprzednia strona (←)">◀</button><span id="czytIle"></span><button id="czytPrawo" title="Następna strona (→)">▶</button><button class="czytPopraw czytPelny" id="czytPelny" title="Nuty na cały ekran">⛶</button><button class="czytPopraw czytPol" id="czytPol" title="Pół-pełny ekran: większe nuty, bez klawiatury i spisu — pieśni z ulubionych">◱</button></div>
           </div>
         </div>
-        <div class="prospekt" id="prospekt" title="Kliknij — wróć do konsoli"><svg class="rysProspekt" viewBox="0 0 452 410"></svg></div>
+        <div class="prospekt" id="prospekt" title="Kliknij — wróć do konsoli"><svg class="rysProspekt" viewBox="0 0 452 410"></svg><canvas id="dymProspektu"></canvas></div>
         <h1>Organy Alicji</h1>
         <div class="pod">Stół gry · jeden manuał · 15 głosów</div>
         <div class="banki" id="banki"><button data-bank="moje">🎼 Moje sample</button><button data-bank="alicja">📜 Głosy Alicji</button><button data-bank="sf">📂 Bank zewnętrzny</button></div>
@@ -541,7 +542,6 @@
         <input type="file" id="zewPlik" accept=".txt,text/plain,.sf2,.sf3" hidden>
         <div id="sfPusty" class="sfKol" hidden>
           <div class="opisRej"><b>Bank zewnętrzny</b><br>Twój plik SoundFont (.sf2 / .sf3).<br>Jego brzmienia staną się rejestrami.</div>
-          <button class="sfBtn" id="nowyOtworz">📂 Nowe głosy Alicji</button>
           <button class="sfBtn" id="sfUzyj">📂 Użyj SoundFontu</button>
           <button class="sfBtn cichy" id="sfSzukaj">🔎 Znajdź darmowe</button>
           <div class="opisRej maly">albo przeciągnij plik na stół gry</div>
@@ -902,7 +902,6 @@ const NOWY = (() => {
   function wyciagnij(i, wl) { if (wl) wlaczone.add(i); else wlaczone.delete(i); rysuj(); if (bank === 'nowy') przelaczGlosy('pz' + i, wl); pokazNute(); }
   document.getElementById('noweRejestry').addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) return; startAudio(); const i = +b.dataset.pz; wyciagnij(i, !wlaczone.has(i)); });
   const wybor = document.getElementById('nowyPlik');
-  document.getElementById('nowyOtworz').onclick = () => wybor.click();
   // odłożenie banku: piszczałki milkną, gałki znikają
   function odloz() { wlaczone.clear(); glosy = []; plik = ''; if (wezel) { wezel.port.postMessage({ typ: 'cisza' }); wezel.port.postMessage({ typ: 'wyczysc' }); } rysuj(); }
   return { wlaczone, graj, opis, wczytaj, rysuj, odloz, ile: () => glosy.length, nazwa: i => glosy[i] ? glosy[i].nazwa : '' };
@@ -1459,8 +1458,8 @@ document.getElementById('rejOrg').innerHTML = REJESTRY.map(galkaHTML).join('')
    Przytrzymaj guzik ok. 1 s — zapamięta TWÓJ układ gałek (zielona kropka). Prawy klik — wraca ustawienie fabryczne. ===== */
 const KOMBINACJE = [
   // górny rząd — do śpiewu w kościele, od cicha do pełnych organów
-  { id: 'psalm',  szafa: 'L', nazwa: 'Psalm',   opis: 'cicho: Gedakt i Salicjonał',                    rej: ['gedakt', 'salicjonal'] },
-  { id: 'spiew',  szafa: 'L', nazwa: 'Śpiew',   opis: 'średnio: do śpiewu ludu',                       rej: ['pryncypal', 'gedakt', 'oktawa', 'subbas'] },
+  { id: 'psalm',  szafa: 'L', nazwa: 'pp',      opis: 'cicho: Gedakt i Salicjonał',                    rej: ['gedakt', 'salicjonal'] },
+  { id: 'spiew',  szafa: 'L', nazwa: 'p',       opis: 'średnio: do śpiewu ludu',                       rej: ['pryncypal', 'gedakt', 'oktawa', 'subbas'] },
   { id: 'forte',  szafa: 'L', nazwa: 'Forte',   opis: 'mocno: pryncypały i Mixtura',                   rej: ['bourdon', 'pryncypal', 'oktawa', 'superoktawa', 'mixtura', 'subbas'] },
   { id: 'tutti',  szafa: 'L', nazwa: 'Tutti',   opis: 'pełne organy: wszystkie głosy',                 rej: null },
   // dolny rząd — solowe barwy z cichym tłem
@@ -2165,7 +2164,6 @@ async function otworzNowyBank(tekst, nazwa) {
   if (!NOWY.ile()) { const co = document.getElementById('status').innerHTML; await ustawBank(byl === 'nowy' ? 'sf' : byl); document.getElementById('status').innerHTML = co; }   // plik bez głosów: wracam, komunikat o błędzie zostaje
 }
 const nowyPlikInput = document.getElementById('nowyPlik'), zewPlikInput = document.getElementById('zewPlik');
-document.getElementById('nowyOtworz').onclick = () => nowyPlikInput.click();
 nowyPlikInput.onchange = async () => { const f = nowyPlikInput.files[0]; nowyPlikInput.value = ''; if (f) await otworzNowyBank(await f.text(), f.name); };
 // „Inny plik” — gdy coś jest już wczytane: jeden wybór dla obu rodzajów, rozpoznaję po końcówce
 document.getElementById('sfInny').onclick = document.getElementById('nowyInny').onclick = () => zewPlikInput.click();
@@ -2502,12 +2500,13 @@ document.getElementById('nagrWav').onclick = async () => {
 
 // ===== PROSPEKT: obrazek organów zamiast konsoli — pokazuje go i chowa przycisk z piszczałkami =====
 // Sam się nie włącza i sam nie gaśnie (dawniej wchodził przy graniu utworu). Klik w obrazek też wraca do konsoli.
-var prospektWidac = false, prospektOdlozony = false;   // var: stopUtwor może ruszyć wcześniej
+var prospektWidac = false, prospektOdlozony = false, PROSPEKT_PISZCZALKI = [], DYM = null;   // var: stopUtwor może ruszyć wcześniej
 function pokazProspekt(wl, sek) {
   const el = document.getElementById('prospekt'); if (!el || wl === prospektWidac) return;
   prospektWidac = wl;
   el.style.transition = wl ? `opacity ${sek}s ease, visibility 0s` : `opacity ${sek}s ease, visibility 0s ${sek}s`;
   el.classList.toggle('widac', wl);
+  if (wl && DYM) DYM.start();
   const b = document.getElementById('prospektBtn'); if (b) b.title = wl ? 'Wróć do konsoli' : 'Pokaż prospekt organów';
 }
 document.getElementById('prospekt').onclick = () => pokazProspekt(false, 1.5);
@@ -2551,6 +2550,8 @@ document.getElementById('prospektBtn').onclick = () => pokazProspekt(!prospektWi
     { x0: 356, x1: 430, n: 5,  k: luk(92, 150), sz: .78, wieza: true }
   ];
   POLA.forEach(P => o += pole(P.x0, P.x1, P.n, P.k, P.sz));
+  // wierzchołki piszczałek (dla dymu): środek, góra i szerokość każdej — od najdłuższej (niskie nuty) do najkrótszej
+  PROSPEKT_PISZCZALKI = POLA.flatMap(P => { const krok = (P.x1 - P.x0) / P.n; return [...Array(P.n)].map((_, i) => ({ x: P.x0 + (i + .5) * krok, y: P.k(P.n > 1 ? i / (P.n - 1) : .5), w: krok * P.sz })); }).sort((a, b) => a.y - b.y);
 
   // drewniane przegrody między polami i boki szafy
   [14, 98, 182, 268, 352, 432].forEach((x, i) => o += `<rect x="${x - (i === 0 || i === 5 ? 0 : 2)}" y="${i === 2 || i === 3 ? 40 : 78}" width="${i === 0 || i === 5 ? 6 : 6}" height="${PODST - (i === 2 || i === 3 ? 40 : 78)}" fill="url(#pDrewno)"/>`);
@@ -2618,6 +2619,44 @@ document.getElementById('prospektBtn').onclick = () => pokazProspekt(!prospektWi
   });
 
   document.querySelectorAll('.rysProspekt').forEach(el => el.innerHTML = o);   // konsola i powitanie
+})();
+
+// ===== DYM NAD PROSPEKTEM: gdy prospekt jest włączony, grane nuty wypuszczają z piszczałek kłębki, które unoszą się i rozpływają =====
+// Niskie nuty dymią z długich piszczałek, wysokie z krótkich. Rysuje się tylko przy włączonym prospekcie; przy konsoli nic nie liczy.
+DYM = (() => {
+  const cv = document.getElementById('dymProspektu'), c = cv.getContext('2d'), NAJWIECEJ = 90;
+  const stempel = document.createElement('canvas'); stempel.width = stempel.height = 64;           // jeden miękki kłębek, potem tylko odbijany
+  { const g = stempel.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(238,238,242,1)'); r.addColorStop(.45, 'rgba(238,238,242,.5)'); r.addColorStop(1, 'rgba(238,238,242,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
+  let klebki = [], klatkaId = 0, ost = 0, skala = 1, dx = 0, dy = 0; const nastepny = {};          // nastepny: nuta → kiedy wypuści kolejny kłębek
+  function wymiar() {                                                                              // warstwa leży dokładnie na rysunku (452 × 410, wyśrodkowany)
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    skala = Math.min(cv.width / 452, cv.height / 410); dx = (cv.width - 452 * skala) / 2; dy = (cv.height - 410 * skala) / 2;
+  }
+  function wypusc(n) {
+    const P = PROSPEKT_PISZCZALKI; if (!P.length || klebki.length >= NAJWIECEJ) return;
+    const p = P[Math.max(0, Math.min(P.length - 1, Math.round((n - 36) / 60 * (P.length - 1))))];
+    klebki.push({ x: p.x + (Math.random() - .5) * p.w * .4, y: p.y - 1, vx: (Math.random() - .5) * 7, vy: -(15 + Math.random() * 12), r: p.w * .45 + 2,
+                  wiek: 0, zycie: 2.2 + Math.random() * 1.4, faza: Math.random() * 6.28 });
+  }
+  function klatka(t) {
+    const dt = Math.min(.05, Math.max(0, (t - ost) / 1000)); ost = t;
+    if (prospektWidac) for (const n in zrodla) if (nastepny[n] == null || nastepny[n] <= t) { wypusc(+n); nastepny[n] = t + 90 + Math.random() * 80; }
+    for (const n in nastepny) if (!zrodla[n]) delete nastepny[n];
+    c.clearRect(0, 0, cv.width, cv.height);
+    klebki = klebki.filter(k => (k.wiek += dt) < k.zycie);
+    for (const k of klebki) {
+      k.x += (k.vx + Math.sin(k.wiek * 2 + k.faza) * 4) * dt; k.y += k.vy * dt; k.r += 7 * dt;
+      const a = Math.min(1, k.wiek / .3) * (1 - k.wiek / k.zycie) * .32 * Math.max(0, Math.min(1, (k.y + 12) / 40));   // wchodzi, gaśnie, a przy górnej krawędzi znika
+      if (a <= 0) continue;
+      c.globalAlpha = a; c.drawImage(stempel, dx + (k.x - k.r) * skala, dy + (k.y - k.r) * skala, 2 * k.r * skala, 2 * k.r * skala);
+    }
+    c.globalAlpha = 1;
+    klatkaId = (prospektWidac || klebki.length) ? requestAnimationFrame(klatka) : 0;                 // prospekt schowany i dym rozwiany — koniec rysowania
+  }
+  addEventListener('resize', () => { if (prospektWidac) wymiar(); });
+  return { start() { wymiar(); if (!klatkaId) { ost = performance.now(); klatkaId = requestAnimationFrame(klatka); } }, ile: () => klebki.length };
 })();
 
 // ===== POWITANIE: klik (albo dowolny klawisz) — pełny ekran, dźwięk gotowy, zasłona gaśnie =====
